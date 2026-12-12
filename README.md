@@ -100,5 +100,6 @@ The script saves `psma_detectability_curves_v4.png` and prints the cohort percen
 Python (NumPy, SciPy, pandas, Matplotlib) · MATLAB (Image Processing and Statistics toolboxes) · TCGA-PRAD MRI data from The Cancer Imaging Archive
 
 ## Team
-
+Sardor Danier worked on Analysis 1. 
+Deepta Bhardwaj worked on Analysis 2. 
 Sakshi Mohta worked on Analysis 3.
