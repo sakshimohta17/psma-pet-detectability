@@ -101,5 +101,7 @@ Python (NumPy, SciPy, pandas, Matplotlib) · MATLAB (Image Processing and Statis
 
 ## Team
 Sardor Danier worked on Analysis 1. 
+br
 Deepta Bhardwaj worked on Analysis 2. 
+br
 Sakshi Mohta worked on Analysis 3.
