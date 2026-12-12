@@ -101,4 +101,4 @@ Python (NumPy, SciPy, pandas, Matplotlib) · MATLAB (Image Processing and Statis
 
 ## Team
 
-[Add team member names]. Sakshi Mohta worked on Analysis 3.
+Sakshi Mohta worked on Analysis 3.
