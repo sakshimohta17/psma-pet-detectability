@@ -1,107 +1,104 @@
-Prostate cancer is one of the most prevalent forms of cancer among males globally. In 2020, it resulted in the death of over 1.4 million people. Despite the fact that localized prostate cancer is treatable, the early detection of small or low-volume lesions is difficult. The use of image-based techniques is vital in the diagnosis, staging, and treatment of prostate cancer. A PET/MRI scanner captures MRI, which provides high-resolution anatomy, and PET, which shows functional tracer uptake. Since Prostate Specific Membrane Antigen (PSMA) is significantly overexpressed on the membranes of prostate cancer cells, PSMA PET tracers show improved detection compared to other PET tracers, such as choline and fluorodeoxyglucose-18 (F-18). 
+# How Small a Prostate Lesion Can PSMA PET/MRI Detect?
 
-Recent studies show high sensitivity for clinically significant prostate cancer and improved localization of lesions with PET-MRI combinations. However, the limits of detectability are largely determined by PET physics and include spatial resolution, attenuation, scatter, and statistical noise. These limitations directly affect the detectability of lesions, particularly small lesions. PET/MRI combinations are further complicated by attenuation correction and quantification limitations associated with combined-modality PET/MRI systems used to image patients with prostate cancer. 
+**BENG 280B, UC San Diego (2026) · Team project**
 
-In our PET/MRI study, we used MRI for anatomical context to localize prostate lesions and define a realistic lesion size range, employing regions of interest (ROIs), while PET is modeled to detect the smallest lesion size, given its limited spatial resolution (blur) and noise. 
+PSMA PET/MRI finds prostate cancer by imaging tumors that take up a PSMA-targeted radiotracer. PET images are blurry, so small lesions lose contrast and can disappear into background noise. This project estimates the **smallest lesion diameter PET can detect** under realistic conditions, using 3 complementary analyses.
 
-Project Goals:  
-Analysis I: Simulate PET lesion detection certainty over MRI Scans  
-Analysis II: Quantitatively evaluate PET contrast recovery as a function of lesion size
-<br>
-Analysis III: Quantify PSMA tracer uptake for PET/MRI imaging and analyze the interplay of parameters like FWHM, LBR, and noise ratio in lesion detectability.
+| Analysis | Approach | Language |
+|---|---|---|
+| 1 | Simulated lesions inside a prostate outline drawn on a real TCGA-PRAD MRI scan, then measured detectability (d′ and ROC AUC) | MATLAB |
+| 2 | Simulated a 2D pelvis phantom and measured contrast recovery as lesion size changes | MATLAB |
+| **3** | **Built detectability curves for 6 published PSMA PET studies using a PET physics model and the Rose criterion** | **Python** |
 
-Analysis I Simulations:
-Quantifying the limits of small lesion detection is a fundamental goal in PET imaging physics. Traditional image-quality measures such as contrast recovery and noise do not directly translate to clinical performance because they fail to capture the observer’s ability to separate signal from noise in a detection task. ROC analysis is widely recognized as a robust performance metric in lesion detection studies, specifically measuring sensitivity vs. specificity across decision thresholds. 
+---
 
-Published phantom and clinical PET detectability studies demonstrate a wide range of minimum detectable lesion sizes depending on contrast levels and imaging conditions. Human observer studies using physical phantoms with standardized spheres show that modern clinical PET/CT scanners can image spheres as small as ~5 mm at high contrast (~15:1), but at typical clinical contrasts (~2:1), the smallest reliably detectable lesions are substantially larger. Thus, a formal detectability criterion (e.g., AUC ≥ 0.8) is required to define a lesion size–contrast combination as practically detectable in PET. This study uses rigorous simulation to evaluate whether and how such criteria can be met in prostate PET imaging scenarios.
+## Analysis 3: PSMA detectability curves (Sakshi Mohta)
 
-Analysis I Methods:
-Anatomical Constraint and Simulated PET Images
+### Question
 
-An axial T2-weighted MRI slice of a prostate was manually segmented to define the true gland region. This MRI-defined mask ensured that synthetic PET lesions were placed only where clinically plausible, imposing realistic anatomical constraints on the simulation.
+For each of 6 published PSMA PET studies, what is the smallest prostate lesion that could be detected? What share of a typical patient population's lesions is that large enough to see?
 
-A uniform baseline PET uptake was assigned to the prostate region, and circular lesions were inserted with diameters ranging from 1 mm to 12 mm and contrast ratios from 2:1 to 10:1 relative to background. Lesions were randomly placed within the mask for each realization.
+### Method
 
-Imaging Physics Simulation: The PET point spread function was approximated by a Gaussian kernel to model partial volume effects typical of clinical systems. Poisson-distributed noise was added to simulate count-limited acquisitions. Multiple noisy realizations were generated for each parameter set to facilitate statistical evaluation of detectability.
+**Step 1: Lesion size cohort.** I generated a **synthetic cohort of 751 lesions**, with sizes drawn from log-normal distributions calibrated to published PSMA PET/MRI series: Zamboglou 2020, Fendler 2016, Burger 2019, Papp 2021, and MRI-occult lesion series. The cohort's median diameter is 13.1 mm (IQR 8.6–19.0 mm). Its percentiles mark clinically meaningful size ranges, such as the PSMA detection floor and MRI-occult lesions.
 
-Detectability Criterion and ROC/AUC Metrics: Detectability was quantified per size–contrast condition using ROC analysis. The area under the ROC curve (AUC) was computed from simulated signal-present and signal-absent images. A higher AUC indicates better separation of lesion and background signals; setting a criterion (e.g., AUC ≥ 0.8) defines a practical performance threshold above random chance and below perfect detection. ROC analysis is an accepted method for evaluating PET lesion detection because it accounts for both sensitivity and specificity across observer thresholds
+**Step 2: Literature parameters.** I collected scanner resolution (FWHM) and lesion-to-background ratio (LBR) for 6 studies covering 3 tracers:
 
-Logistic Regression Modeling: A logistic regression model was fitted to approximate the probability of meeting the detectability criterion as a smooth function of lesion size and contrast ratio. The model took the following form:
-logit(Pdetect) = β0 + β1S + β2C + β3(S X C)     —Equation 1
-where S is the lesion diameter, and C is the contrast. This enabled the creation of a continuous probability surface.
+| Study | Tracer | FWHM (mm) | LBR | PMID |
+|---|---|---|---|---|
+| Papp 2021 | ⁶⁸Ga-PSMA-11 | 3.5 | 4.1 | 33341915 |
+| Burger 2019 | ⁶⁸Ga-PSMA-11 | 3.5 | 3.6 | 30683764 |
+| Ghezzo 2024 | ⁶⁸Ga-PSMA-11 | 4.0 | 2.8 | 37897615 |
+| Ghezzo 2026 | ⁶⁸Ga-PSMA-11 | 3.5 | 3.5 | 41266247 |
+| Mirshahvalad 2025 | ¹⁸F-DCFPyL | 3.5 | 4.4 | 39847533 |
+| Duan 2024 | ⁶⁸Ga-PSMA-R2 | 4.0 | 2.7 | 38664016 |
 
-Bootstrap resampling was used to estimate uncertainty in AUC for each parameter combination. The standard deviation of the bootstrap AUC distribution was computed to assess the stability of detectability measurements across noise realizations.
+**Step 3: PET physics model.** For each study, I calculated signal-to-noise ratio as a function of lesion diameter *d*:
 
-Analysis II Workflow:  Next, to evaluate the physical limits of PET detectability, we designed a controlled simulation to isolate the effect of lesion size on measured contrast recovery. In PET imaging, small lesions appear less intense than their true activity due to limited spatial resolution and partial volume effects. To study this relationship systematically, lesion diameter was varied while all other parameters were held constant.
+```
+FWHM_eff  = √(FWHM² + 2.5²)                    # add 2.5 mm of pelvic motion blur
+RC_3D(d)  = erf(d / (2√2·σ_eff))³               # 3D partial-volume loss for a sphere
+SNR(d)    = (LBR·RC_3D(d) − 1) · (d / FWHM_eff)^1.5 / 0.20   # clinical noise CoV = 20%
+```
 
-In our MATLAB simulation:
-Synthetic prostate lesions ranging from 2 to 10 mm were generated within a uniform background.
-A fixed true lesion-to-background uptake ratio was assigned.
-A Gaussian blur was applied to represent the PET system spatial resolution (point spread function).
-Poisson noise was optionally added to simulate count-dependent noise in PET images.
+A lesion counts as **possibly detectable** at SNR ≥ 3 and **reliably detectable** at SNR ≥ 5 (Rose criterion). The smallest diameter that crosses each threshold is the detection limit, d_min.
 
-The measured lesion-to-background ratio was computed after blurring.
-The contrast recovery coefficient (CRC) was calculated to quantify the extent to which true contrast was preserved.
-Contrast loss due to spatial resolution was quantified using the CRC:
-CRC = (Observed Contrast - 1) / (True Contrast - 1)                                                 –Equation 2
-This framework allows direct evaluation of how lesion size, relative to system resolution, affects contrast recovery under controlled conditions.
+### Results
 
-Analysis III Workflow: 
-Although the benefits of hybrid PET/MRI have been demonstrated, the limits of detectability are mostly determined by PET physics. Understanding how lesion-detection quantification is affected by lesion size, uptake contrast, and noise is essential, regardless of biological variability. Since PSMA is significantly overexpressed on the membranes of prostate cancer cells, PSMA PET tracers show improved detection compared to other PET tracers, such as choline and fluorodeoxyglucose-18 (F-18). Therefore, the main goal of this experiment was to quantify prostate lesion size as a function of parameters such as noise, resolution, and contrast in a hybrid PSMA PET/MRI scan.
+| Study | Tracer | d_min, possible (SNR ≥ 3) | d_min, reliable (SNR ≥ 5) | Cohort lesions at or above reliable d_min |
+|---|---|---|---|---|
+| Mirshahvalad 2025 | ¹⁸F-DCFPyL | 4.0 mm | **4.4 mm** | 96.0% |
+| Papp 2021 | ⁶⁸Ga-PSMA-11 | 4.1 mm | **4.5 mm** | 95.3% |
+| Burger 2019 | ⁶⁸Ga-PSMA-11 | 4.3 mm | **4.7 mm** | 94.0% |
+| Ghezzo 2026 | ⁶⁸Ga-PSMA-11 | 4.4 mm | **4.8 mm** | 94.0% |
+| Ghezzo 2024 | ⁶⁸Ga-PSMA-11 | 5.3 mm | **5.8 mm** | 88.8% |
+| Duan 2024 | ⁶⁸Ga-PSMA-R2 | 5.4 mm | **5.9 mm** | 88.4% |
 
-Methodology: We first developed a synthetic MRI cohort using the National Cancer Institute (NCI) Imaging Data Commons (IDC), a cloud-based repository of publicly available, de-identified cancer imaging data, by extracting data from three collections: TCGA-PRAD, PROSTATEx, and QIN-Prostate-RepeatMRI. The cohort was calibrated to published PSMA PET/MRI intraprostatic primary-tumor data from pre-prostatectomy cohorts (Zamboglou 2020, Fendler 2016, Burger 2019, Papp 2021). This was followed by a literature review to identify three parameters from six published PSMA PET/MRI studies spanning three tracers: PSMA-11, DCFPyL, and PSMA-R2. We recorded scanner resolution as FWHM PET scanner spatial resolution reported in each paper (mm); the lesion-to-background ratio (LBR) was calculated from the SUVmean (intrinsic biological contrast independent of lesion size and scanner resolution) of the tumor divided by the SUVmean of background muscle and the background noise fraction (CoV) from image quality data. As the next step, a realistic PET physics model was used to calculate the minimum detectable lesion diameters for each PSMA study scenario, using the Rose criterion (SNR ≥ 3 for possible detection and SNR ≥ 5 for reliable detection). Small lesions are blurred into the surrounding tissue, making them appear less intense. This creates the partial-volume effect; we used a Gaussian point spread function (PSF) to model the blur. We assumed that the PET system's resolution is defined by the full width at half maximum (FWHM), a measure of the width of a signal, spectral line, or distribution, defined as the distance between points on a curve where the amplitude is half its maximum value. We then converted FWHM to standard deviation (σ) and adjusted the lesion signal accordingly. 
+- Reliable detection limits fall between **4.4 and 5.9 mm**, which matches clinical reports that lesions under about 5 mm are often missed.
+- Higher lesion-to-background contrast mattered most. The 2 studies with the lowest LBR (2.7–2.8) and coarser resolution (4.0 mm) had detection limits about 1.4 mm larger than the best case. Their limits would miss about 7–8% more of the cohort's lesions.
 
-Combined realistic SNR equations/parameters (Budinger 1978; Soret 2007): 
-<br>
-Physical model:
-<br>
-    FWHM_eff  = √(FWHM_scanner² + FWHM_motion²)   [motion-blurred PSF]    – Equation 3
-    <br>
-        RC_3D     = erf(d/2√2σ_eff)³                   [3-D sphere PVE]                               – Equation 4
-        <br>
-        N_res     = (d / FWHM_eff)³                     [resolution elements]
-        noise_eff = noise_clinical / √N_res             [effective ROI noise]                         – Equation 5
-        <br>
-        SNR       = (LBR · RC_3D − 1) / noise_eff                                                     – Equation 6
-                  = (LBR · RC_3D − 1) · [(d/FWHM_eff)1.5 / noise_clinical]
+![PSMA detectability curves](psma_detectability_curves_v4.png)
 
+The script produces a 6-panel figure:
 
-We used FWHM_motion = 2.5 mm  (pelvic PET respiratory motion; Nehmeh 2002) and noise_clinical = 0.20 (CoV in patients for real-world prostate PET/MRI is ~0.15-0.25). 
+| Panel | Shows |
+|---|---|
+| A | Recovery coefficient vs. lesion diameter for each study |
+| B | SNR vs. lesion diameter, with Rose thresholds and lesion-size zones |
+| C | Detection limit vs. scanner resolution across a range of LBR values |
+| D | Heat map of SNR for each study at key cohort lesion sizes |
+| E | Detection limit vs. background noise |
+| F | Studies ranked by detection limit, with cohort coverage |
 
-References:
+### Run it
 
-​​1. Sung H, Ferlay J, Siegel RL, Laversanne M, Soerjomataram I, Jemal A, Bray F. Global Cancer Statistics 2020: GLOBOCAN Estimates of Incidence and Mortality Worldwide for 36 Cancers in 185 Countries. CA Cancer J Clin. 2021 May;71(3):209-249. doi: 10.3322/caac.21660. Epub 2021 Feb 4. PMID: 33538338.
-<br>
-2.Leslie SW, Soon-Sutton TL, Skelton WP. Prostate Cancer. [Updated 2024 Oct 4]. In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; 2025 Jan-. Available from: https://www.ncbi.nlm.nih.gov/books/NBK470550/
-<br>
-3.US Preventive Services Task Force; Grossman DC, Curry SJ, Owens DK, Bibbins-Domingo K, Caughey AB, Davidson KW, Doubeni CA, Ebell M, Epling JW Jr, Kemper AR, Krist AH, Kubik M, Landefeld CS, Mangione CM, Silverstein M, Simon MA, Siu AL, Tseng CW. Screening for Prostate Cancer: US Preventive Services Task Force Recommendation Statement. JAMA. 2018 May 8;319(18):1901-1913. doi: 10.1001/jama.2018.3710. Erratum in: JAMA. 2018 Jun 19;319(23):2443. doi: 10.1001/jama.2018.7453. PMID: 29801017.
-<br>
-4.Michael C.M. Gammel, Esteban L. Solari, Matthias Eiber, Isabel Rauscher, Stephan G. Nekolla,  A Clinical Role of PET-MRI in Prostate Cancer?,  Seminars in Nuclear Medicine,  Volume 54, Issue 1,  2024,  Pages 132-140,  ISSN 0001-2998,  https://doi.org/10.1053/j.semnuclmed.2023.08.001.
-<br>
-5.Evaluation of Prostate Cancer with PET/MRI Liza Lindenberg, Mark Ahlman, Baris Turkbey, Esther Mena, Peter Choyke Journal of Nuclear Medicine Oct 2016, 57 (Supplement 3) 111S-116S; DOI: 10.2967/jnumed.115.169763
-<br>
-6.Moses WW. Fundamental Limits of Spatial Resolution in PET. Nucl Instrum Methods Phys Res A. 2011 Aug 21;648 Supplement 1:S236-S240. doi: 10.1016/j.nima.2010.11.092. PMID: 21804677; PMCID: PMC3144741.
-<br>
-7.Bayerlein R, Spencer BA, Abdelhafez YG, Cherry SR, Badawi RD, Omidvari N. Numerical investigation reveals challenges in measuring the contrast recovery coefficients in PET. Phys Med Biol. 2023 Oct 26;68(21):10.1088/1361-6560/ad00fa. doi: 10.1088/1361-6560/ad00fa. PMID: 37802064; PMCID: PMC10798005.
-<br>
-8.Zuley, M. L., Jarosz, R., Drake, B. F., Rancilio, D., Klim, A., Rieger-Christ, K., & Lemmerman, J. (2016). TCGA-PRAD (Prostate Adenocarcinoma) [Dataset]. The Cancer Imaging Archive (TCIA). https://www.cancerimagingarchive.net/collection/tcga-prad/
-<br>
-9.Farquhar TH, Llacer J, Sayre J, Tai YC, Hoffman EJ. ROC and LROC analyses of the effects of lesion contrast, size, and signal-to-noise ratio on detectability in PET images. J Nucl Med. 2000 Apr;41(4):745-54. PMID: 10768578.
-<br>
-10.Adler, S., Seidel, J., Pomper, M., Frey, E., Nadeem, S., Macura, K. J., & Maass-Moreno, R. (2017). Minimum lesion detectability as a measure of PET system performance. EJNMMI Physics, 4(1), 13. https://doi.org/10.1186/s40658-017-0179-2
-<br>
-11.Zhang YQ, Hu PC, Wu RZ, Gu YS, Chen SG, Yu HJ, Wang XQ, Song J, Shi HC. The image quality, lesion detectability, and acquisition time of 18F-FDG total-body PET/CT in oncological patients. Eur J Nucl Med Mol Imaging. 2020 Oct;47(11):2507-2515. doi: 10.1007/s00259-020-04823-w. Epub 2020 May 18. PMID: 32424483.
-<br>
-12.Ehman, E. C., Johnson, G. B., Villanueva-Meyer, J. E., Cha, S., Leynes, A. P., Larson, P. E. Z., & Hope, T. A. (2017). PET/MRI: Where might it replace PET/CT?. Journal of magnetic resonance imaging : JMRI, 46(5), 1247–1262. https://doi.org/10.1002/jmri.25711
-<br>
-13.Hoffman, A., & Amiel, G. E. (2023). The Impact of PSMA PET/CT on Modern Prostate Cancer Management and Decision Making—The Urological Perspective. Cancers, 15(13), 3402. https://doi.org/10.3390/cancers15133402
-<br>
-14.Chen, Z., Kim, E., Davidsen, T., & Barnholtz-Sloan, J. S. (2024). Usage of the National Cancer Institute Cancer Research Data Commons by Researchers: A Scoping Review of the Literature. JCO clinical cancer informatics, 8, e2400116. https://doi.org/10.1200/CCI.24.00116
-<br>
-15. Fedorov, A., Longabaugh, W. J. R., Pot, D., Clunie, D. A., Pieper https://doi.org/10.1148/rg.230180
-<br>
-16. Zhao, J., Hamm, B., Brenner, W., & Makowski, M. R. (2020). Lesion-to-background ratio threshold value of SUVmax of simultaneous [68Ga]Ga-PSMA-11 PET/MRI imaging in patients with prostate cancer. Insights into imaging, 11(1), 137. https://doi.org/10.1186/s13244-020-00926-y
-<br>
-17. Michael C.M. Gammel, Solari, E. L., Matthias Eiber, Rauscher, I., & Nekolla, S. G. (2024). A Clinical Role of PET-MRI in Prostate Cancer? Seminars in Nuclear Medicine, 54(1), 132–140. https://doi.org/10.1053/j.semnuclmed.2023.08.001
-<br>
-18.Soret, M., Bacharach, S. L., & Buvat, I. (2007). Partial-volume effect in PET tumor imaging. Journal of Nuclear Medicine: Official Publication, Society of Nuclear Medicine, 48(6), 932–945. https://doi.org/10.2967/jnumed.106.035774
+```bash
+pip install numpy pandas matplotlib scipy
+python generate_psma_curves.py
+```
+
+The script saves `psma_detectability_curves_v4.png` and prints the cohort percentiles, literature parameters and detection limits to the console.
+
+---
+
+## Analysis 1: Observer-based detectability on real MRI anatomy
+
+- Loaded a T2 axial MRI series from the **TCGA-PRAD** collection (The Cancer Imaging Archive) and manually outlined the prostate.
+- Inserted lesions at random positions in the prostate, sweeping **1–24 mm** in diameter and lesion-to-background contrast from **1.5 to 20**, with 400 noisy realizations per combination.
+- Applied a 5 mm FWHM Gaussian blur and Poisson noise, then scored each image with a matched-filter observer to calculate **d′** and a **bootstrapped ROC AUC**.
+- Modeled detectability (AUC ≥ 0.8) against size and contrast with **logistic regression**, and tested their effects with a **two-way ANOVA**.
+
+## Analysis 2: Contrast recovery in a pelvis phantom
+
+- Built a 2D digital phantom (256 × 256 pixels, 160 mm field of view) with pelvis, prostate and lesion regions. The true lesion-to-prostate contrast was 4.0.
+- Blurred it with a Gaussian point-spread function, added Poisson noise (50 Monte Carlo runs), and measured the **contrast recovery coefficient (CRC)** for lesions **2–10 mm** in diameter.
+
+---
+
+## Tools
+
+Python (NumPy, SciPy, pandas, Matplotlib) · MATLAB (Image Processing and Statistics toolboxes) · TCGA-PRAD MRI data from The Cancer Imaging Archive
+
+## Team
+
+[Add team member names]. Sakshi Mohta worked on Analysis 3.
